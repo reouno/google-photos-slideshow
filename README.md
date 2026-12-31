@@ -1,33 +1,53 @@
 # Google Photos Slideshow
 
-Turn your Echo Show, Android tablet, or iPad into a digital photo frame with an endless, randomized slideshow from Google Photos.
+> **No warranty.** Tested on December 31, 2026: photo playback on Android and iPad, and continuous test video playback in Silk on Echo Show. Changes to the Google Photos web interface may break the slideshow.
 
-Google フォトの日付別の一覧から写真をランダムに選び、繰り返し表示します。専用アルバムの作成や写真の一括ダウンロードは不要です。
+[日本語](#日本語) · [MIT License](LICENSE)
 
-| Device | What you need | Setup / 設定手順 |
-| --- | --- | --- |
-| Echo Show | Mac, Chrome, Node.js 22+, FFmpeg and Silk on the same LAN | [Echo Show](echo-show/README.md) |
-| Android | Firefox and Violentmonkey | [Android](android/README.md) |
-| iPad | Safari and Userscripts | [iPad](ipad/README.md) |
+Turn an Echo Show, Android tablet or iPad into a digital photo frame. Play photos at random from your Google Photos timeline without creating an album or downloading the entire library.
 
-Choose **Code → Download ZIP** and extract the archive. Follow only the guide for your device. Android and iPad work without a Mac. The controls are in Japanese.
+Select **Code → Download ZIP**, extract the archive and follow the guide for your device.
 
-**始め方**　上の「Code → Download ZIP」で取得して展開し、使う機種の手順だけ進めてください。Android と iPad は端末だけで動きます。
+| Setup guide | Requirements |
+| --- | --- |
+| [Echo Show](echo-show/README.md) | Silk and a Mac on the same LAN, Chrome, Node.js 22+, FFmpeg with libx264 |
+| [Android](android/README.md) | Firefox and Violentmonkey |
+| [iPad](ipad/README.md) | Safari and Userscripts |
 
-## Before you start / 注意点
+The scripts scroll through [Google Photos](https://photos.google.com/) and sample loaded images. Some photos may repeat or never appear. Screenshots, private photos and video thumbnails may appear on the display. Check the account before starting and stop before switching accounts.
 
-- Open the main [Google Photos](https://photos.google.com/) timeline in the intended account. The scripts scroll through it and sample loaded images. Photos can repeat or be missed. Bursts, hidden items and collapsed groups may be inaccessible.
-- Anyone near the display can see personal images, screenshots and video thumbnails. Use a dedicated tab and stop playback before switching accounts. Keep the device powered and the browser active.
-- This unofficial project relies on the Google Photos web interface. Site changes, sign-in expiry or device sleep can interrupt playback. There is no guarantee of uninterrupted operation or support for every model.
+Keep the browser open. Sleep or an expired login can interrupt playback. Controls are in Japanese.
 
-日付ごとに並ぶ「フォト」が対象です。画面に読み込めた候補から選ぶため、全写真の一巡や均等な抽選は保証できません。スクリーンショットや動画の表紙など、私的な画像も表示されます。アカウントを確認し、切り替える前に停止してください。Web 画面の変更、ログイン期限やスリープで止まることがあります。
+### Tests
 
-## Checks
-
-Run from the repository root with Node.js 22+ and FFmpeg with libx264. These checks use synthetic images, simulated browsers and local HTTP. They do not need a Google account.
+Run from the repository root with Node.js 22+ and FFmpeg with libx264. No Google account required.
 
 ```sh
 node --test echo-show/check.mjs
 node ipad/check.cjs
 for mode in default css net blob; do node android/check.cjs "$mode"; done
 ```
+
+## 日本語
+
+> **動作保証なし。** 2026.12.31 時点で、Android・iPad での写真再生と、Echo Show の Silk でのテスト動画の連続再生を実機で確認済み。今後、Google フォトのブラウザ表示の仕様が変わると動かなくなる可能性あり。
+
+Google フォトの日付別の一覧から写真をランダムに選んで繰り返し表示する。専用アルバムの作成や写真の一括ダウンロードは不要。
+
+**Code → Download ZIP** からダウンロードし、展開後に使う機種の手順へ。
+
+| 設定手順 | 必要なもの |
+| --- | --- |
+| [Echo Show](echo-show/README.md#日本語) | Silk、同じ LAN 上の Mac、Chrome、Node.js 22 以上、FFmpeg（libx264 対応） |
+| [Android](android/README.md#日本語) | Firefox、Violentmonkey |
+| [iPad](ipad/README.md#日本語) | Safari、Userscripts |
+
+[Google フォト](https://photos.google.com/) を自動スクロールし、読み込めた画像から選ぶ仕組み。重複や表示されない写真もある。私的な写真、スクリーンショット、動画の表紙も対象になるため、開始前にアカウントを確認し、切り替える前に再生を停止する。
+
+再生中はブラウザを開いたままにする。スリープやログイン期限切れで再生が止まる場合がある。
+
+### テスト
+
+Node.js 22 以上と FFmpeg（libx264 対応）を用意し、リポジトリ直下で[テストコマンド](#tests)を実行。Google アカウントは不要。
+
+[MIT ライセンス](LICENSE)
