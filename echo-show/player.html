@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo Frame</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101817;color:#fff;font:18px system-ui;text-align:center}
+main,video{position:fixed;inset:0;width:100%;height:100%}main{display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 85% 0,#284f46,#0d1718 80%);padding:12px}
+h1{font:normal 40px Georgia;margin:0 0 12px}p{margin:8px 0 20px;color:#d5e5df}
+button,input{font:600 22px system-ui;border:none;border-radius:14px;padding:14px 25px;margin:4px;max-width:94vw}button{background:#b6ead5;color:#0f312b}
+input{width:215px;text-align:center;letter-spacing:5px;background:#fff}video{background:black;object-fit:contain}
+[hidden]{display:none!important}#alt{font-size:15px;color:#d0eee3;background:transparent;text-decoration:underline}
+</style>
+<video id="v" muted playsinline></video>
+<main id="panel"><h1>Echo Frame</h1>
+<p id="msg">接続を確認しています…</p>
+<form id="pair" hidden><input id="pin" placeholder="000000" inputmode="numeric" type="password" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required>
+<button>接続</button></form>
+<button id="play" hidden>▶　PLAY</button><button id="alt" hidden>互換モードで再生</button></main>
+<script>
+'use strict';
+const $=x=>document.getElementById(x), v=$('v'),panel=$('panel'),msg=$('msg'),pair=$('pair'),play=$('play'),alt=$('alt');
+let counter=Date.now()%1000000000,active=false,manual=false,index=0;
+const media='video/mp4; codecs="avc1.42C01F"';
+function nextURL(){return '/slide.mp4?i='+(++counter)}
+async function ready(){
+ if(active)return;
+ try{
+  const r=await fetch('/ready',{cache:'no-store'});
+  if(r.status===401){pair.hidden=false;msg.textContent='Mac に表示された6桁の番号を入力';return}
+  if(!r.ok)throw Error();
+  if(Number(await r.text())>0){
+   play.hidden=alt.hidden=false;
+   msg.textContent='写真の準備ができました';return;
+  }
+  msg.textContent='写真を準備中です。長く続く場合はMacの画面を確認してください。';
+ }catch{msg.textContent='Mac に再接続中…'}
+ setTimeout(ready,2500);
+}
+pair.onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const r=await fetch('/pair',{method:'POST',body:$('pin').value});
+  $('pin').value='';
+  if(!r.ok){msg.textContent=r.status===429?'1分後に再試行してください':r.status===409?'Mac で配信を再起動してください':'番号を確認してください';return}
+  pair.hidden=true;ready();
+ }catch{msg.textContent='接続できませんでした'}
+};
+function startVideo(){
+ v.muted=true;v.controls=true;
+ const p=v.play();if(p)p.catch(()=>{v.controls=true});
+ const f=v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen;
+ try{const a=f&&f.call(v);if(a&&a.catch)a.catch(()=>{})}catch{}
+}
+function nativeMode(){
+ manual=true;
+ function load(){
+   v.src=nextURL();v.play().catch(()=>{v.controls=true});
+ }
+ v.onended=load;
+ v.onerror=()=>setTimeout(load,4000);
+ load();
+}
+function run(useNative){
+ if(active)return;
+ active=true;panel.hidden=true;
+ if(useNative||!window.MediaSource||!MediaSource.isTypeSupported(media)){nativeMode();startVideo();return}
+ const m=new MediaSource();
+ const ref=URL.createObjectURL(m);
+ let sb,busy=false,failures=0;
+ function fallback(){if(!manual){clearInterval(index);nativeMode();URL.revokeObjectURL(ref)}}
+ v.onerror=fallback;
+ m.addEventListener('sourceopen',()=>{
+  if(manual||sb)return;
+  try{
+   sb=m.addSourceBuffer(media);sb.mode='sequence';
+   sb.addEventListener('error',fallback);
+   sb.addEventListener('updateend',pump);
+   index=setInterval(pump,1500);pump();
+  }catch{fallback()}
+ });
+ async function pump(){
+  if(manual||busy||!sb||sb.updating||m.readyState!=='open')return;
+  busy=true;let timeout;
+  try{
+   const b=sb.buffered;
+   if(b.length&&v.currentTime-b.start(0)>65){sb.remove(0,Math.floor((v.currentTime-30)/10)*10);return}
+   if(b.length&&b.end(b.length-1)-v.currentTime>19)return;
+   const ctl=new AbortController();timeout=setTimeout(()=>ctl.abort(),12000);
+   const r=await fetch(nextURL(),{cache:'no-store',signal:ctl.signal});
+   if(!r.ok)throw Error();
+   const bytes=await r.arrayBuffer();
+   if(!manual)sb.appendBuffer(bytes);
+   failures=0;
+  }catch{if(++failures>=4)fallback()}
+  finally{clearTimeout(timeout);busy=false}
+ }
+ v.src=ref;startVideo();
+ setTimeout(()=>{if(!manual&&!v.readyState)fallback()},20000);
+}
+play.onclick=()=>run(false);alt.onclick=()=>run(true);ready();
+</script></html>
