@@ -1,0 +1,14 @@
+# Local credentials and private media
+key.txt
+.env*
+*.log
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.webp
+*.mp4
+*.mov
+*.zip
+.DS_Store
+node_modules/
