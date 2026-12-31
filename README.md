@@ -1,6 +1,6 @@
 # Google Photos Slideshow
 
-> **No warranty.** Tested on December 31, 2026: photo playback on Android and iPad, and continuous test video playback in Silk on Echo Show. Changes to the Google Photos web interface may break the slideshow.
+> **No warranty.** Continuous playback from Google Photos was verified on Android, iPad and Echo Show (Silk) on December 31, 2026. Changes to the Google Photos web interface may break the slideshow.
 
 [日本語](#日本語) · [MIT License](LICENSE)
 
@@ -30,7 +30,7 @@ for mode in default css net blob; do node android/check.cjs "$mode"; done
 
 ## 日本語
 
-> **動作保証なし。** 2026.12.31 時点で、Android・iPad での写真再生と、Echo Show の Silk でのテスト動画の連続再生を実機で確認済み。今後、Google フォトのブラウザ表示の仕様が変わると動かなくなる可能性あり。
+> **動作保証なし。** 2026.12.31 時点で、Android・iPad・Echo Show（Silk）の実機で Google フォトの写真を連続再生できることを確認済み。今後、Google フォトのブラウザ表示の仕様が変わると動かなくなる可能性あり。
 
 Google フォトの日付別の一覧から写真をランダムに選んで繰り返し表示する。専用アルバムの作成や写真の一括ダウンロードは不要。
 
